@@ -7,7 +7,8 @@ using UniBoard.Tests.Helpers;
 
 namespace UniBoard.Tests.Unit;
 
-/// <summary>Task 5 i Task 7: role Administrator/User, konto administratora z user-secrets, startowe kategorie.</summary>
+/// <summary>Task 5: role Administrator/User i konto administratora z user-secrets.
+/// Kategorie domyślne dodaje migracja SeedDefaultCategories (Task 13), nie DbSeeder.</summary>
 public class DbSeederTests
 {
     private const string AdminEmail = "admin@uniboard.local";
@@ -17,7 +18,7 @@ public class DbSeederTests
         => new() { ["Admin:Email"] = email, ["Admin:Password"] = password };
 
     [Fact]
-    public async Task WithoutSecrets_CreatesRolesAndCategories_ButNoAdminAndNoException()
+    public async Task WithoutSecrets_CreatesRoles_ButNoAdminAndNoException()
     {
         using var host = new TestHost();
 
@@ -29,25 +30,7 @@ public class DbSeederTests
 
         Assert.True(await roles.RoleExistsAsync(AppRoles.Administrator));
         Assert.True(await roles.RoleExistsAsync(AppRoles.User));
-        Assert.Equal(6, await db.Categories.CountAsync());
         Assert.Equal(0, await db.Users.CountAsync());
-    }
-
-    [Fact]
-    public async Task DefaultCategories_HaveExpectedNames()
-    {
-        using var host = new TestHost();
-
-        await DbSeeder.SeedAsync(host.Provider);
-
-        using var scope = host.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        var names = await db.Categories.Select(c => c.Name).ToListAsync();
-
-        Assert.Equal(
-            new[] { "Książki i notatki", "Elektronika", "Mieszkania i pokoje", "Korepetycje", "Wydarzenia", "Inne" }
-                .OrderBy(n => n),
-            names.OrderBy(n => n));
     }
 
     [Fact]
@@ -98,13 +81,12 @@ public class DbSeederTests
         using var scope = host.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         Assert.Equal(2, await db.Roles.CountAsync());
-        Assert.Equal(6, await db.Categories.CountAsync());
         Assert.Equal(1, await db.Users.CountAsync());
         Assert.Equal(1, await db.UserRoles.CountAsync());
     }
 
     [Fact]
-    public async Task ExistingCategories_AreNotOverwritten()
+    public async Task Seeder_DoesNotAddOrChangeCategories()
     {
         using var host = new TestHost();
         using (var scope = host.CreateScope())

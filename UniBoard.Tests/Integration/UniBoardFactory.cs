@@ -55,12 +55,6 @@ public class UniBoardFactory : WebApplicationFactory<UniBoard.Program>
         using var scope = host.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         db.Database.EnsureCreated();
-
-        // DbSeeder przy starcie dodaje kategorie startowe (np. "Elektronika").
-        // Testy zakładają czystą bazę i same dodają swoje kategorie,
-        // więc usuwamy te z seedera, żeby nie łamać unikalnej nazwy kategorii.
-        db.Categories.RemoveRange(db.Categories);
-        db.SaveChanges();
         return host;
     }
 
