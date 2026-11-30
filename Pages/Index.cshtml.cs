@@ -6,7 +6,7 @@ using UniBoard.Models;
 
 namespace UniBoard.Pages
 {
-    // Task 8: Lista ogłoszeń w formie kart - od najnowszych, ze stronicowaniem
+    // Task 8 + Task 14: Lista ogłoszeń w formie kart - od najnowszych, ze stronicowaniem i filtrowaniem po kategorii
     public class IndexModel : PageModel
     {
         public const int PageSize = 9;
@@ -19,18 +19,40 @@ namespace UniBoard.Pages
         }
 
         public IList<Announcement> Announcements { get; private set; } = new List<Announcement>();
+        public IList<Category> Categories { get; private set; } = new List<Category>();
+
+        [BindProperty(SupportsGet = true)]
+        public int? CategoryId { get; set; }
+
         public int CurrentPage { get; private set; } = 1;
         public int TotalPages { get; private set; } = 1;
         public int TotalCount { get; private set; }
 
         public async Task OnGetAsync([FromQuery] int strona = 1)
         {
-            TotalCount = await _context.Announcements.CountAsync();
+            // Pobieramy wszystkie kategorie do listy rozwijanej filtra
+            Categories = await _context.Categories
+                .AsNoTracking()
+                .OrderBy(c => c.Name)
+                .ToListAsync();
+
+            // Budujemy zapytanie bazowe
+            var query = _context.Announcements
+                .AsNoTracking()
+                .AsQueryable();
+
+            // Filtrujemy po kategorii, jeśli użytkownik wybrał konkretną kategorię
+            if (CategoryId.HasValue)
+            {
+                query = query.Where(a => a.CategoryId == CategoryId.Value);
+            }
+
+            // Liczymy łączną liczbę ogłoszeń już po uwzględnieniu filtra
+            TotalCount = await query.CountAsync();
             TotalPages = Math.Max(1, (int)Math.Ceiling(TotalCount / (double)PageSize));
             CurrentPage = Math.Clamp(strona, 1, TotalPages);
 
-            Announcements = await _context.Announcements
-                .AsNoTracking()
+            Announcements = await query
                 .Include(a => a.Category)
                 .Include(a => a.Author)
                 .OrderByDescending(a => a.CreatedAt)
