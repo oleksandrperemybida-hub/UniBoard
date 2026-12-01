@@ -82,6 +82,10 @@
                             <a asp-page="./Edit" asp-route-id="@Model.Announcement.Id" class="btn btn-outline-primary fw-semibold rounded-3 btn-sm px-3">
                                 ✎ Edytuj
                             </a>
+                            <a asp-page="./Delete" asp-route-id="@Model.Announcement.Id" class="btn btn-outline-danger fw-semibold rounded-3 btn-sm px-3"
+                               data-bs-toggle="modal" data-bs-target="#deleteModal">
+                                🗑 Usuń
+                            </a>
                         }
                         <button type="button" class="btn btn-outline-warning text-dark fw-semibold rounded-3 btn-sm px-3">
                             ★ Do ulubionych
@@ -99,3 +103,28 @@
         </div>
     </div>
 </div>
+
+@if (isAuthor)
+{
+    @* Task 12: okno potwierdzenia usunięcia ogłoszenia *@
+    <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold" id="deleteModalLabel">Usunąć ogłoszenie?</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zamknij"></button>
+                </div>
+                <div class="modal-body text-secondary">
+                    Czy na pewno chcesz usunąć ogłoszenie <strong class="text-dark">@Model.Announcement.Title</strong>?
+                    Tej operacji nie można cofnąć.
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Anuluj</button>
+                    <form method="post" asp-page="./Delete" asp-route-id="@Model.Announcement.Id" class="d-inline">
+                        <button type="submit" class="btn btn-danger fw-semibold">Usuń ogłoszenie</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+}
