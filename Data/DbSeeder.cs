@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using UniBoard.Models;
 
 namespace UniBoard.Data;
@@ -22,27 +21,15 @@ public static class DbSeeder
             {
                 var roleResult = await roleManager.CreateAsync(new IdentityRole(role));
                 if (!roleResult.Succeeded)
-                {
+                {   
                     logger.LogError("Nie udało się utworzyć roli {Role}: {Errors}", role,
                         string.Join("; ", roleResult.Errors.Select(e => e.Description)));
                 }
             }
         }
 
-        // Startowe kategorie ogłoszeń - potrzebne w formularzu dodawania ogłoszenia (Task 7).
-        // Zarządzanie kategoriami przez administratora będzie w Sprincie 2.
-        var db = sp.GetRequiredService<ApplicationDbContext>();
-        if (!await db.Categories.AnyAsync())
-        {
-            db.Categories.AddRange(
-                new Category { Name = "Książki i notatki" },
-                new Category { Name = "Elektronika" },
-                new Category { Name = "Mieszkania i pokoje" },
-                new Category { Name = "Korepetycje" },
-                new Category { Name = "Wydarzenia" },
-                new Category { Name = "Inne" });
-            await db.SaveChangesAsync();
-        }
+        // Kategorie domyślne nie są tworzone tutaj - dodaje je migracja SeedDefaultCategories (Task 13),
+        // więc pojawiają się w bazie po "dotnet ef database update".
 
         var email = config["Admin:Email"];
         var password = config["Admin:Password"];
