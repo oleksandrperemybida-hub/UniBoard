@@ -24,13 +24,16 @@
         </div>
     }
 
-    @* Pasek filtrowania po kategorii (Task 14) *@
+    @* Pasek wyszukiwania, filtrowania i sortowania (Task 14 + Task 19) *@
     <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
-        <form method="get" class="row g-2 align-items-center">
-            <div class="col-auto">
-                <label for="CategoryId" class="col-form-label fw-semibold text-dark">Kategoria:</label>
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-12 col-lg-4">
+                <label for="SearchQuery" class="form-label fw-semibold text-dark mb-1">Szukaj:</label>
+                <input type="search" id="SearchQuery" name="SearchQuery" value="@Model.SearchQuery"
+                       class="form-control rounded-3" placeholder="Wpisz słowa kluczowe..." />
             </div>
-            <div class="col-12 col-sm-6 col-md-4">
+            <div class="col-12 col-sm-6 col-lg-3">
+                <label for="CategoryId" class="form-label fw-semibold text-dark mb-1">Kategoria:</label>
                 <select id="CategoryId" name="CategoryId" class="form-select rounded-3" onchange="this.form.submit()">
                     <option value="">Wszystkie kategorie</option>
                     @foreach (var category in Model.Categories)
@@ -41,10 +44,22 @@
                     }
                 </select>
             </div>
-            @if (Model.CategoryId.HasValue)
+            <div class="col-12 col-sm-6 col-lg-3">
+                <label for="SortBy" class="form-label fw-semibold text-dark mb-1">Sortuj:</label>
+                <select id="SortBy" name="SortBy" class="form-select rounded-3" onchange="this.form.submit()">
+                    <option value="@IndexModel.SortDateDesc" selected="@(Model.EffectiveSortBy == IndexModel.SortDateDesc)">Najnowsze</option>
+                    <option value="@IndexModel.SortDateAsc" selected="@(Model.EffectiveSortBy == IndexModel.SortDateAsc)">Najstarsze</option>
+                    <option value="@IndexModel.SortPriceAsc" selected="@(Model.EffectiveSortBy == IndexModel.SortPriceAsc)">Cena: od najniższej</option>
+                    <option value="@IndexModel.SortPriceDesc" selected="@(Model.EffectiveSortBy == IndexModel.SortPriceDesc)">Cena: od najwyższej</option>
+                </select>
+            </div>
+            <div class="col-12 col-lg-2 d-grid">
+                <button type="submit" class="btn btn-primary rounded-3 fw-semibold">Szukaj</button>
+            </div>
+            @if (Model.HasActiveFilters)
             {
-                <div class="col-auto">
-                    <a asp-page="/Index" class="btn btn-outline-secondary rounded-3">Wyczyść filtr</a>
+                <div class="col-12 d-flex justify-content-end pt-1">
+                    <a asp-page="/Index" class="btn btn-sm btn-outline-secondary rounded-3">Wyczyść filtry</a>
                 </div>
             }
         </form>
@@ -53,7 +68,12 @@
     @if (!Model.Announcements.Any())
     {
         <div class="text-center text-muted py-5">
-            @if (Model.CategoryId.HasValue)
+            @if (!string.IsNullOrWhiteSpace(Model.SearchQuery))
+            {
+                <p class="fs-5 mb-2">Brak ogłoszeń spełniających kryteria wyszukiwania.</p>
+                <a asp-page="/Index" class="btn btn-outline-primary rounded-3">Pokaż wszystkie ogłoszenia</a>
+            }
+            else if (Model.CategoryId.HasValue)
             {
                 <p class="fs-5 mb-2">Brak ogłoszeń w wybranej kategorii.</p>
                 <a asp-page="/Index" class="btn btn-outline-primary rounded-3">Pokaż wszystkie ogłoszenia</a>
@@ -114,18 +134,24 @@
                 <ul class="pagination justify-content-center">
                     <li class="page-item @(Model.CurrentPage == 1 ? "disabled" : "")">
                         <a class="page-link" asp-page="/Index" asp-route-strona="@(Model.CurrentPage - 1)"
-                           asp-route-CategoryId="@Model.CategoryId">&laquo; Poprzednia</a>
+                           asp-route-CategoryId="@Model.CategoryId"
+                           asp-route-SearchQuery="@Model.SearchQuery"
+                           asp-route-SortBy="@Model.SortBy">&laquo; Poprzednia</a>
                     </li>
                     @for (var i = 1; i <= Model.TotalPages; i++)
                     {
                         <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
                             <a class="page-link" asp-page="/Index" asp-route-strona="@i"
-                               asp-route-CategoryId="@Model.CategoryId">@i</a>
+                               asp-route-CategoryId="@Model.CategoryId"
+                               asp-route-SearchQuery="@Model.SearchQuery"
+                               asp-route-SortBy="@Model.SortBy">@i</a>
                         </li>
                     }
                     <li class="page-item @(Model.CurrentPage == Model.TotalPages ? "disabled" : "")">
                         <a class="page-link" asp-page="/Index" asp-route-strona="@(Model.CurrentPage + 1)"
-                           asp-route-CategoryId="@Model.CategoryId">Następna &raquo;</a>
+                           asp-route-CategoryId="@Model.CategoryId"
+                           asp-route-SearchQuery="@Model.SearchQuery"
+                           asp-route-SortBy="@Model.SortBy">Następna &raquo;</a>
                     </li>
                 </ul>
             </nav>
