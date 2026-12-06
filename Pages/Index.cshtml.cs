@@ -6,10 +6,15 @@ using UniBoard.Models;
 
 namespace UniBoard.Pages
 {
-    // Task 8 + Task 14: Lista ogłoszeń w formie kart - od najnowszych, ze stronicowaniem i filtrowaniem po kategorii
+    // Task 8 + Task 14 + Task 19: Lista ogłoszeń w formie kart - stronicowanie, filtrowanie po kategorii, wyszukiwanie i sortowanie
     public class IndexModel : PageModel
     {
         public const int PageSize = 9;
+
+        public const string SortDateDesc = "date_desc";
+        public const string SortDateAsc = "date_asc";
+        public const string SortPriceAsc = "price_asc";
+        public const string SortPriceDesc = "price_desc";
 
         private readonly ApplicationDbContext _context;
 
@@ -23,6 +28,25 @@ namespace UniBoard.Pages
 
         [BindProperty(SupportsGet = true)]
         public int? CategoryId { get; set; }
+
+        [BindProperty(SupportsGet = true)]
+        public string? SearchQuery { get; set; }
+
+        [BindProperty(SupportsGet = true)]
+        public string? SortBy { get; set; }
+
+        public string EffectiveSortBy => SortBy switch
+        {
+            SortDateAsc => SortDateAsc,
+            SortPriceAsc => SortPriceAsc,
+            SortPriceDesc => SortPriceDesc,
+            _ => SortDateDesc
+        };
+
+        public bool HasActiveFilters =>
+            CategoryId.HasValue ||
+            !string.IsNullOrWhiteSpace(SearchQuery) ||
+            EffectiveSortBy != SortDateDesc;
 
         public int CurrentPage { get; private set; } = 1;
         public int TotalPages { get; private set; } = 1;
@@ -47,16 +71,48 @@ namespace UniBoard.Pages
                 query = query.Where(a => a.CategoryId == CategoryId.Value);
             }
 
-            // Liczymy łączną liczbę ogłoszeń już po uwzględnieniu filtra
+            // Wyszukiwanie po słowach kluczowych w tytule i opisie (Task 19)
+            if (!string.IsNullOrWhiteSpace(SearchQuery))
+            {
+                var keywords = SearchQuery.Trim()
+                    .Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+                foreach (var keyword in keywords)
+                {
+                    var term = keyword.ToLower();
+                    query = query.Where(a =>
+                        a.Title.ToLower().Contains(term) ||
+                        a.Description.ToLower().Contains(term));
+                }
+            }
+
+            // Liczymy łączną liczbę ogłoszeń już po uwzględnieniu filtrów i wyszukiwania
             TotalCount = await query.CountAsync();
             TotalPages = Math.Max(1, (int)Math.Ceiling(TotalCount / (double)PageSize));
             CurrentPage = Math.Clamp(strona, 1, TotalPages);
 
-            Announcements = await query
+            // Sortowanie po dacie lub cenie (Task 19)
+            var orderedQuery = EffectiveSortBy switch
+            {
+                SortDateAsc => query
+                    .OrderBy(a => a.CreatedAt)
+                    .ThenBy(a => a.Id),
+                SortPriceAsc => query
+                    .OrderBy(a => (double)(a.Price ?? 0m))
+                    .ThenByDescending(a => a.CreatedAt)
+                    .ThenByDescending(a => a.Id),
+                SortPriceDesc => query
+                    .OrderByDescending(a => (double)(a.Price ?? 0m))
+                    .ThenByDescending(a => a.CreatedAt)
+                    .ThenByDescending(a => a.Id),
+                _ => query
+                    .OrderByDescending(a => a.CreatedAt)
+                    .ThenByDescending(a => a.Id)
+            };
+
+            Announcements = await orderedQuery
                 .Include(a => a.Category)
                 .Include(a => a.Author)
-                .OrderByDescending(a => a.CreatedAt)
-                .ThenByDescending(a => a.Id)
                 .Skip((CurrentPage - 1) * PageSize)
                 .Take(PageSize)
                 .ToListAsync();
