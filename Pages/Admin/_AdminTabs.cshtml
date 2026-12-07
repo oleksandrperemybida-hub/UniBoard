@@ -1,0 +1,27 @@
+@model string
+@using Microsoft.EntityFrameworkCore
+@inject UniBoard.Data.ApplicationDbContext Db
+@{
+    // Wspólne zakładki panelu administratora; Model = nazwa aktywnej zakładki
+    // Task 23: przy zakładce "Zgłoszenia" pokazujemy liczbę nowych (nierozpatrzonych) zgłoszeń
+    var openReports = await Db.Reports.CountAsync(r => !r.IsResolved);
+    string Css(string tab) => tab == Model ? "nav-link active" : "nav-link";
+}
+
+<ul class="nav nav-tabs mb-4">
+    <li class="nav-item">
+        <a class="@Css("Announcements")" aria-current="@(Model == "Announcements" ? "page" : null)" asp-page="/Admin/Index">Ogłoszenia</a>
+    </li>
+    <li class="nav-item">
+        <a class="@Css("Reports")" aria-current="@(Model == "Reports" ? "page" : null)" asp-page="/Admin/Reports">
+            Zgłoszenia
+            @if (openReports > 0)
+            {
+                <span class="badge bg-danger rounded-pill ms-1">@openReports</span>
+            }
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="@Css("Categories")" aria-current="@(Model == "Categories" ? "page" : null)" asp-page="/Admin/Categories">Kategorie</a>
+    </li>
+</ul>

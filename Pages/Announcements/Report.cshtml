@@ -1,0 +1,68 @@
+@page "{id:int}"
+@model UniBoard.Pages.Announcements.ReportModel
+@using UniBoard.Models
+@{
+    ViewData["Title"] = "Zgłoś ogłoszenie";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                <h2 class="fw-bold text-dark mb-3">Zgłoś ogłoszenie</h2>
+
+                <div class="bg-light rounded-3 p-3 mb-3">
+                    <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-semibold mb-2">
+                        @(Model.Announcement.Category?.Name ?? "Inne")
+                    </span>
+                    <h5 class="fw-bold text-dark mb-1">@Model.Announcement.Title</h5>
+                    <span class="text-muted small">dodano @Model.Announcement.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
+                </div>
+
+                @if (Model.AlreadyReported)
+                {
+                    <div class="alert alert-info mb-3">
+                        To ogłoszenie zostało już przez Ciebie zgłoszone. Administrator zajmie się nim wkrótce.
+                    </div>
+                    <a asp-page="./Details" asp-route-id="@Model.Announcement.Id" class="btn btn-link text-secondary text-decoration-none px-0">
+                        &larr; Wróć do ogłoszenia
+                    </a>
+                }
+                else
+                {
+                    <p class="text-secondary">
+                        Zgłoszenie trafi do administratora, który sprawdzi ogłoszenie i w razie potrzeby je usunie.
+                    </p>
+
+                    <form method="post" novalidate>
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="Input.Reason" class="form-label fw-semibold"></label>
+                            <select asp-for="Input.Reason" asp-items="Html.GetEnumSelectList<ReportReason>()" class="form-select">
+                                <option value="">-- wybierz powód --</option>
+                            </select>
+                            <span asp-validation-for="Input.Reason" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Input.Comment" class="form-label fw-semibold"></label>
+                            <textarea asp-for="Input.Comment" class="form-control" rows="4" maxlength="500"
+                                      placeholder="Opisz krótko, co jest nie tak z tym ogłoszeniem"></textarea>
+                            <span asp-validation-for="Input.Comment" class="text-danger small"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a asp-page="./Details" asp-route-id="@Model.Announcement.Id" class="btn btn-link text-secondary text-decoration-none">Anuluj</a>
+                            <button type="submit" class="btn btn-danger fw-semibold px-4">🏳 Wyślij zgłoszenie</button>
+                        </div>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

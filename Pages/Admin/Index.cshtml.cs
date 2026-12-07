@@ -19,6 +19,9 @@ namespace UniBoard.Pages.Admin
 
         public IList<Announcement> Announcements { get; set; } = new List<Announcement>();
 
+        // Task 23: liczba nowych (nierozpatrzonych) zgłoszeń dla każdego ogłoszenia - kolumna "Status"
+        public IDictionary<int, int> OpenReportCounts { get; set; } = new Dictionary<int, int>();
+
         [TempData]
         public string? StatusMessage { get; set; }
 
@@ -29,6 +32,12 @@ namespace UniBoard.Pages.Admin
                 .Include(a => a.Author)
                 .OrderByDescending(a => a.CreatedAt)
                 .ToListAsync();
+
+            OpenReportCounts = await _context.Reports
+                .Where(r => !r.IsResolved)
+                .GroupBy(r => r.AnnouncementId)
+                .Select(g => new { AnnouncementId = g.Key, Count = g.Count() })
+                .ToDictionaryAsync(x => x.AnnouncementId, x => x.Count);
         }
 
         public async Task<IActionResult> OnPostDeleteAsync(int id)

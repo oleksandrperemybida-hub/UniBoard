@@ -10,6 +10,7 @@ Studencka tablica ogłoszeń napisana w ASP.NET Core (.NET 8, Razor Pages) z baz
 - Dodawanie, edycja i usuwanie własnych ogłoszeń przez zalogowanych użytkowników.
 - Rejestracja, logowanie i zarządzanie kontem w oparciu o ASP.NET Core Identity z rolami `User` oraz `Administrator`.
 - Panel administratora (`/Admin`) do moderacji ogłoszeń oraz zarządzania kategoriami (`/Admin/Categories`).
+- Zgłaszanie ogłoszeń (przycisk „Zgłoś”) i lista zgłoszeń w panelu administratora (`/Admin/Reports`).
 
 ## Stos technologiczny
 

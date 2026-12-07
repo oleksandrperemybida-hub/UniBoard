@@ -7,14 +7,7 @@
 <div class="container mt-4">
     <h1 class="mb-3">Panel administratora – Zarządzanie ogłoszeniami</h1>
 
-    <ul class="nav nav-tabs mb-4">
-        <li class="nav-item">
-            <a class="nav-link active" aria-current="page" asp-page="/Admin/Index">Ogłoszenia</a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" asp-page="/Admin/Categories">Kategorie</a>
-        </li>
-    </ul>
+    <partial name="_AdminTabs" model="@("Announcements")" />
 
     @if (!string.IsNullOrEmpty(Model.StatusMessage))
     {
@@ -40,6 +33,7 @@
                         <th>Autor</th>
                         <th>Cena</th>
                         <th>Data dodania</th>
+                        <th>Status</th>
                         <th class="text-end">Akcje</th>
                     </tr>
                 </thead>
@@ -57,6 +51,16 @@
                             <td>@item.Author?.Email</td>
                             <td>@(item.Price.HasValue ? $"{item.Price.Value:0.00} zł" : "Za darmo")</td>
                             <td>@item.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>
+                                @if (Model.OpenReportCounts.TryGetValue(item.Id, out var reports))
+                                {
+                                    <a asp-page="/Admin/Reports" class="badge bg-danger text-decoration-none">Zgłoszone (@reports)</a>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">Aktywne</span>
+                                }
+                            </td>
                             <td class="text-end">
                                 <form method="post" asp-page-handler="Delete" asp-route-id="@item.Id" class="d-inline"
                                       onsubmit="return confirm('Czy na pewno chcesz usunąć to ogłoszenie?');">
