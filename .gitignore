@@ -361,3 +361,6 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Task 20: zdjęcia wgrywane przez użytkowników (tylko lokalnie, nie w repozytorium)
+wwwroot/uploads/
