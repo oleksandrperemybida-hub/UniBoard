@@ -13,3 +13,148 @@ html,
 body {
   height: 100%;
 }
+
+/* ===== Motyw jasny ===== */
+[data-bs-theme="light"] body,
+[data-bs-theme="light"] body.bg-light {
+  background-color: #f8f9fa !important;
+  color: #212529;
+}
+
+/* ===== Motyw ciemny ===== */
+[data-bs-theme="dark"] body,
+[data-bs-theme="dark"] body.bg-light {
+  background-color: #121417 !important;
+  color: #e9ecef !important;
+}
+
+[data-bs-theme="dark"] .navbar,
+[data-bs-theme="dark"] footer,
+[data-bs-theme="dark"] .bg-white {
+  background-color: #1c1f24 !important;
+  color: #e9ecef !important;
+}
+
+[data-bs-theme="dark"] .bg-light {
+  background-color: #252930 !important;
+  color: #e9ecef !important;
+}
+
+[data-bs-theme="dark"] .text-dark {
+  color: #f8f9fa !important;
+}
+
+[data-bs-theme="dark"] .text-secondary,
+[data-bs-theme="dark"] .nav-link.text-secondary {
+  color: #adb5bd !important;
+}
+
+[data-bs-theme="dark"] .nav-link.text-secondary:hover,
+[data-bs-theme="dark"] .navbar-brand.text-dark:hover {
+  color: #ffffff !important;
+}
+
+[data-bs-theme="dark"] .text-muted {
+  color: #9aa1a9 !important;
+}
+
+[data-bs-theme="dark"] .border,
+[data-bs-theme="dark"] .border-top,
+[data-bs-theme="dark"] .border-bottom {
+  border-color: #2d323b !important;
+}
+
+[data-bs-theme="dark"] .navbar-toggler {
+  border-color: #3a404b;
+}
+
+[data-bs-theme="dark"] .navbar-toggler-icon {
+  filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+[data-bs-theme="dark"] .card {
+  background-color: #1c1f24 !important;
+  border-color: #2d323b !important;
+  color: #e9ecef;
+}
+
+[data-bs-theme="dark"] .card-header,
+[data-bs-theme="dark"] .card-footer {
+  background-color: #22262c !important;
+  border-color: #2d323b !important;
+}
+
+[data-bs-theme="dark"] .form-control,
+[data-bs-theme="dark"] .form-select {
+  background-color: #252930 !important;
+  border-color: #373d47 !important;
+  color: #f8f9fa !important;
+}
+
+[data-bs-theme="dark"] .form-control::placeholder {
+  color: #8b949e;
+}
+
+[data-bs-theme="dark"] .form-control:focus,
+[data-bs-theme="dark"] .form-select:focus {
+  background-color: #2a2f37 !important;
+  border-color: #4d8dff !important;
+  box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+[data-bs-theme="dark"] .table {
+  --bs-table-bg: #1c1f24;
+  --bs-table-striped-bg: #22262c;
+  --bs-table-hover-bg: #272c33;
+  --bs-table-border-color: #2d323b;
+  color: #e9ecef;
+}
+
+[data-bs-theme="dark"] .dropdown-menu,
+[data-bs-theme="dark"] .modal-content,
+[data-bs-theme="dark"] .list-group-item {
+  background-color: #1c1f24 !important;
+  border-color: #2d323b !important;
+  color: #e9ecef !important;
+}
+
+[data-bs-theme="dark"] .dropdown-item {
+  color: #e9ecef;
+}
+
+[data-bs-theme="dark"] .dropdown-item:hover {
+  background-color: #2a2f37;
+  color: #ffffff;
+}
+
+[data-bs-theme="dark"] #themeToggle {
+  color: #f8f9fa;
+  border-color: #495057;
+}
+
+[data-bs-theme="dark"] #themeToggle:hover {
+  background-color: #2b3038;
+  border-color: #6c757d;
+}
+/* Ukrycie placeholderów w polach form-floating (Identity: Login / Register) */
+[data-bs-theme="dark"] .form-floating>.form-control::placeholder {
+  color: transparent !important;
+}
+
+[data-bs-theme="dark"] .form-floating>label {
+  color: #adb5bd;
+}
+
+[data-bs-theme="dark"] .form-floating>.form-control:focus~label::after,
+[data-bs-theme="dark"] .form-floating>.form-control:not(:placeholder-shown)~label::after {
+  background-color: #252930 !important;
+}
+
+[data-bs-theme="dark"] input:-webkit-autofill,
+[data-bs-theme="dark"] input:-webkit-autofill:hover,
+[data-bs-theme="dark"] input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #252930 inset !important;
+  -webkit-text-fill-color: #f8f9fa !important;
+  caret-color: #f8f9fa;
+  transition: background-color 5000s ease-in-out 0s;
+}

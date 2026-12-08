@@ -1,12 +1,22 @@
 ﻿<!DOCTYPE html>
-<html lang="pl">
+<html lang="pl" data-bs-theme="light">
+
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - UniBoard</title>
+    <script>
+        (() => {
+            const savedTheme = localStorage.getItem('uniboard-theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const theme = savedTheme || (prefersDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-bs-theme', theme);
+        })();
+    </script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
+
 <body class="d-flex flex-column min-vh-100 bg-light">
 
     <header>
@@ -28,45 +38,85 @@
                             <a class="nav-link text-secondary fw-semibold" asp-area="" asp-page="/Index">Ogłoszenia</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-secondary fw-semibold" asp-area="" asp-page="/MyAnnouncements">Moje ogłoszenia</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-secondary fw-semibold" asp-area="" asp-page="/Favorites">Ulubione</a>
-                        </li>
-                    </ul>
+                            <a class="nav-link text-secondary fw-semibold" asp-area="" asp-page="/MyAnnouncements">Moje
+                                ogłoszenia</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-secondary fw-semibold" asp-area=""
+                                   asp-page="/Favorites">Ulubione</a>
+                            </li>
+                        </ul>
 
-                    <div class="d-flex align-items-center gap-3">
-                        <a class="btn btn-warning fw-bold text-white px-3 shadow-sm rounded-3" asp-area="" asp-page="/Announcements/Create">
-                            + Dodaj ogłoszenie
-                        </a>
-                        <partial name="_LoginPartial" />
+                        <div class="d-flex align-items-center gap-2 gap-lg-3">
+                            <button id="themeToggle" type="button"
+                                    class="btn btn-outline-secondary btn-sm rounded-3 d-flex align-items-center gap-1 px-2 py-1"
+                                    aria-label="Przełącz motyw" title="Przełącz motyw jasny / ciemny">
+                                <span id="themeIcon" aria-hidden="true">🌙</span>
+                                <span id="themeText" class="d-none d-xl-inline">Tryb ciemny</span>
+                            </button>
+                            <a class="btn btn-warning fw-bold text-white px-3 shadow-sm rounded-3" asp-area=""
+                               asp-page="/Announcements/Create">
+                                + Dodaj ogłoszenie
+                            </a>
+                            <partial name="_LoginPartial" />
+                        </div>
                     </div>
                 </div>
-            </div>
-        </nav>
-    </header>
+            </nav>
+        </header>
 
-    <div class="container flex-grow-1 my-4">
-        <main role="main">
-            @RenderBody()
-        </main>
-    </div>
-
-    <footer class="footer border-top bg-white text-muted py-3 mt-auto">
-        <div class="container text-center text-md-start d-flex flex-column flex-md-row justify-content-between align-items-center">
-            <div>
-                &copy; 2026 <strong>UniBoard</strong> - Elektroniczna tablica ogłoszeń
-            </div>
-            <div class="mt-2 mt-md-0">
-                <a class="text-decoration-none text-muted me-3" asp-area="" asp-page="/Privacy">Prywatność</a>
-                <a class="text-decoration-none text-muted" asp-area="" asp-page="/Contact">Kontakt</a>
-            </div>
+        <div class="container flex-grow-1 my-4">
+            <main role="main">
+                @RenderBody()
+            </main>
         </div>
-    </footer>
 
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-    @await RenderSectionAsync("Scripts", required: false)
-</body>
+        <footer class="footer border-top bg-white text-muted py-3 mt-auto">
+            <div
+                class="container text-center text-md-start d-flex flex-column flex-md-row justify-content-between align-items-center">
+                <div>
+                    &copy; 2026 <strong>UniBoard</strong> - Elektroniczna tablica ogłoszeń
+                </div>
+                <div class="mt-2 mt-md-0">
+                    <a class="text-decoration-none text-muted me-3" asp-area="" asp-page="/Privacy">Prywatność</a>
+                    <a class="text-decoration-none text-muted" asp-area="" asp-page="/Contact">Kontakt</a>
+                </div>
+            </div>
+        </footer>
+
+        <script src="~/lib/jquery/dist/jquery.min.js"></script>
+        <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="~/js/site.js" asp-append-version="true"></script>
+        <script>
+            (() => {
+                const toggleBtn = document.getElementById('themeToggle');
+                const iconEl = document.getElementById('themeIcon');
+                const textEl = document.getElementById('themeText');
+
+                function updateThemeUI(theme) {
+                    if (!iconEl || !textEl) return;
+                    if (theme === 'dark') {
+                        iconEl.textContent = '☀️';
+                        textEl.textContent = 'Tryb jasny';
+                    } else {
+                        iconEl.textContent = '🌙';
+                        textEl.textContent = 'Tryb ciemny';
+                    }
+                }
+
+                const currentTheme = document.documentElement.getAttribute('data-bs-theme') || 'light';
+                updateThemeUI(currentTheme);
+
+                toggleBtn?.addEventListener('click', () => {
+                    const active = document.documentElement.getAttribute('data-bs-theme');
+                    const next = active === 'dark' ? 'light' : 'dark';
+                    document.documentElement.setAttribute('data-bs-theme', next);
+                    localStorage.setItem('uniboard-theme', next);
+                    updateThemeUI(next);
+                });
+            })();
+        </script>
+        @await RenderSectionAsync("Scripts", required: false)
+    </body>
+
 </html>
