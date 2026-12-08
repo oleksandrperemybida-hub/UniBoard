@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using UniBoard.Data;
 using UniBoard.Models;
+using UniBoard.Services;
 
 namespace UniBoard.Pages.Announcements;
 
@@ -15,11 +16,14 @@ public class DeleteModel : PageModel
 {
     private readonly ApplicationDbContext _context;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IAnnouncementImageStorage? _images;
 
-    public DeleteModel(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
+    public DeleteModel(ApplicationDbContext context, UserManager<ApplicationUser> userManager,
+        IAnnouncementImageStorage? images = null)
     {
         _context = context;
         _userManager = userManager;
+        _images = images;
     }
 
     public Announcement Announcement { get; private set; } = default!;
@@ -64,8 +68,12 @@ public class DeleteModel : PageModel
             return Forbid();
         }
 
+        var imagePath = announcement.ImagePath;
         _context.Announcements.Remove(announcement);
         await _context.SaveChangesAsync();
+
+        // Task 20: razem z ogłoszeniem usuwamy plik zdjęcia
+        _images?.Delete(imagePath);
 
         TempData["Message"] = "Ogłoszenie zostało usunięte.";
         return RedirectToPage("/Index");

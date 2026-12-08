@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using UniBoard.Data;
 using UniBoard.Models;
+using UniBoard.Services;
 
 namespace UniBoard.Pages.Announcements;
 
@@ -16,11 +17,15 @@ public class CreateModel : PageModel
 {
     private readonly ApplicationDbContext _context;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IAnnouncementImageStorage? _images;
 
-    public CreateModel(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
+    // images jest opcjonalny - w aplikacji wstrzykuje go DI (Program.cs), testy mogą tworzyć model bez niego
+    public CreateModel(ApplicationDbContext context, UserManager<ApplicationUser> userManager,
+        IAnnouncementImageStorage? images = null)
     {
         _context = context;
         _userManager = userManager;
+        _images = images;
     }
 
     // Osobny model formularza: autor i data NIE przychodzą z formularza (ochrona przed overpostingiem)
@@ -28,6 +33,11 @@ public class CreateModel : PageModel
     public AnnouncementInput Input { get; set; } = new();
 
     public SelectList Categories { get; set; } = default!;
+
+    // Task 20: opcjonalne zdjęcie - osobna właściwość (nie w AnnouncementInput)
+    [BindProperty]
+    [Display(Name = "Zdjęcie")]
+    public IFormFile? Image { get; set; }
 
     public class AnnouncementInput
     {
@@ -72,6 +82,18 @@ public class CreateModel : PageModel
             ModelState.AddModelError("Input.CategoryId", "Wybierz kategorię z listy");
         }
 
+        // Task 20: kontrola zdjęcia (typ, rozmiar, sygnatura pliku)
+        if (Image is not null)
+        {
+            var imageError = _images is null
+                ? "Zapisywanie zdjęć jest niedostępne."
+                : await _images.ValidateAsync(Image);
+            if (imageError is not null)
+            {
+                ModelState.AddModelError(nameof(Image), imageError);
+            }
+        }
+
         if (!ModelState.IsValid)
         {
             await LoadCategoriesAsync();
@@ -84,6 +106,13 @@ public class CreateModel : PageModel
             return Challenge();
         }
 
+        // Task 20: zapis zdjęcia pod losową nazwą w wwwroot/uploads/announcements
+        string? imagePath = null;
+        if (Image is not null && _images is not null)
+        {
+            imagePath = await _images.SaveAsync(Image);
+        }
+
         var announcement = new Announcement
         {
             Title = Input.Title.Trim(),
@@ -92,11 +121,20 @@ public class CreateModel : PageModel
             Contact = Input.Contact.Trim(),
             CategoryId = Input.CategoryId,
             AuthorId = user.Id,            // autor przypisywany automatycznie
-            CreatedAt = DateTime.UtcNow     // data przypisywana automatycznie
+            CreatedAt = DateTime.UtcNow,    // data przypisywana automatycznie
+            ImagePath = imagePath
         };
 
         _context.Announcements.Add(announcement);
-        await _context.SaveChangesAsync();
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch
+        {
+            _images?.Delete(imagePath); // nie zostawiamy pliku bez ogłoszenia
+            throw;
+        }
 
         TempData["Message"] = "Ogłoszenie zostało dodane.";
         return RedirectToPage("/Index");
