@@ -183,6 +183,10 @@ namespace UniBoard.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
 
+                    b.Property<string>("ImagePath")
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)");
+
                     b.Property<decimal?>("Price")
                         .HasColumnType("decimal(10,2)");
 
