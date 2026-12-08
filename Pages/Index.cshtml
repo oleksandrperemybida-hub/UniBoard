@@ -99,6 +99,12 @@
             {
                 <div class="col">
                     <div class="card h-100 border-0 shadow-sm rounded-4">
+                        @if (!string.IsNullOrEmpty(a.ImagePath))
+                        {
+                            @* Task 20: zdjęcie ogłoszenia na karcie *@
+                            <img src="@a.ImagePath" class="card-img-top" alt="Zdjęcie: @a.Title" loading="lazy"
+                                 style="height: 180px; object-fit: cover;" />
+                        }
                         <div class="card-body d-flex flex-column">
                             <div class="mb-2">
                                 <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-semibold">
