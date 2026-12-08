@@ -1,0 +1,95 @@
+@page
+@model UniBoard.Pages.Admin.ReportsModel
+@using UniBoard.Models
+@{
+    ViewData["Title"] = "Zgłoszenia ogłoszeń";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-3">Panel administratora – Zgłoszenia ogłoszeń</h1>
+
+    <partial name="_AdminTabs" model="@("Reports")" />
+
+    @if (!string.IsNullOrEmpty(Model.StatusMessage))
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @Model.StatusMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Zamknij"></button>
+        </div>
+    }
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <span class="text-secondary">Nowe zgłoszenia: <strong>@Model.OpenCount</strong></span>
+        @if (Model.ShowAll)
+        {
+            <a asp-page="/Admin/Reports" class="btn btn-outline-secondary btn-sm">Pokaż tylko nowe</a>
+        }
+        else
+        {
+            <a asp-page="/Admin/Reports" asp-route-showAll="true" class="btn btn-outline-secondary btn-sm">Pokaż także rozpatrzone</a>
+        }
+    </div>
+
+    @if (!Model.Reports.Any())
+    {
+        <div class="alert alert-info">@(Model.ShowAll ? "Brak zgłoszeń." : "Brak nowych zgłoszeń.")</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Ogłoszenie</th>
+                        <th>Kategoria</th>
+                        <th>Powód</th>
+                        <th>Komentarz</th>
+                        <th>Zgłaszający</th>
+                        <th>Data zgłoszenia</th>
+                        <th>Status</th>
+                        <th class="text-end">Akcje</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var report in Model.Reports)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-page="/Announcements/Details" asp-route-id="@report.AnnouncementId" class="text-decoration-none">
+                                    @report.Announcement?.Title
+                                </a>
+                            </td>
+                            <td><span class="badge bg-secondary">@report.Announcement?.Category?.Name</span></td>
+                            <td class="fw-semibold">@report.Reason.GetDisplayName()</td>
+                            <td class="text-secondary small" style="white-space: pre-line; max-width: 280px;">@(report.Comment ?? "—")</td>
+                            <td>@report.Reporter?.Email</td>
+                            <td>@report.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>
+                                @if (report.IsResolved)
+                                {
+                                    <span class="badge bg-secondary">Rozpatrzone</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Nowe</span>
+                                }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                @if (!report.IsResolved)
+                                {
+                                    <form method="post" asp-page-handler="Dismiss" asp-route-id="@report.Id" asp-route-showAll="@Model.ShowAll" class="d-inline">
+                                        <button type="submit" class="btn btn-outline-secondary btn-sm me-1">Odrzuć</button>
+                                    </form>
+                                }
+                                <form method="post" asp-page-handler="DeleteAnnouncement" asp-route-id="@report.Id" asp-route-showAll="@Model.ShowAll" class="d-inline"
+                                      onsubmit="return confirm('Czy na pewno chcesz usunąć zgłoszone ogłoszenie?');">
+                                    <button type="submit" class="btn btn-danger btn-sm">Usuń ogłoszenie</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

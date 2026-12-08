@@ -96,9 +96,13 @@
                         <button type="button" class="btn btn-outline-warning text-dark fw-semibold rounded-3 btn-sm px-3">
                             ★ Do ulubionych
                         </button>
-                        <button type="button" class="btn btn-outline-secondary fw-semibold rounded-3 btn-sm px-3">
-                            🏳 Zgłoś
-                        </button>
+                        @if (!isAuthor)
+                        {
+                            @* Task 23: zgłoszenie ogłoszenia do administratora (niezalogowany trafi na stronę logowania) *@
+                            <a asp-page="./Report" asp-route-id="@Model.Announcement.Id" class="btn btn-outline-secondary fw-semibold rounded-3 btn-sm px-3">
+                                🏳 Zgłoś
+                            </a>
+                        }
                     </div>
                     <a asp-page="/Index" class="btn btn-link text-secondary text-decoration-none ms-auto">
                         &larr; Wróć do ogłoszeń

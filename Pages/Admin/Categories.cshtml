@@ -7,14 +7,7 @@
 <div class="container mt-4">
     <h1 class="mb-3">Panel administratora – Zarządzanie kategoriami</h1>
 
-    <ul class="nav nav-tabs mb-4">
-        <li class="nav-item">
-            <a class="nav-link" asp-page="/Admin/Index">Ogłoszenia</a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link active" aria-current="page" asp-page="/Admin/Categories">Kategorie</a>
-        </li>
-    </ul>
+    <partial name="_AdminTabs" model="@("Categories")" />
 
     @if (!string.IsNullOrEmpty(Model.StatusMessage))
     {
