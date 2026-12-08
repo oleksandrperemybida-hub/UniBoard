@@ -31,6 +31,9 @@ namespace UniBoard
 
             builder.Services.AddRazorPages();
 
+            // Task 20: zapis i kontrola zdjęć ogłoszeń
+            builder.Services.AddScoped<UniBoard.Services.IAnnouncementImageStorage, UniBoard.Services.AnnouncementImageStorage>();
+
             var app = builder.Build();
 
             await DbSeeder.SeedAsync(app.Services);

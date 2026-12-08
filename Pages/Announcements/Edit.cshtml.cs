@@ -5,7 +5,9 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using UniBoard.Data;
+using System.ComponentModel.DataAnnotations;
 using UniBoard.Models;
+using UniBoard.Services;
 
 namespace UniBoard.Pages.Announcements;
 
@@ -15,11 +17,15 @@ public class EditModel : PageModel
 {
     private readonly ApplicationDbContext _context;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IAnnouncementImageStorage? _images;
 
-    public EditModel(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
+    // images jest opcjonalny - w aplikacji wstrzykuje go DI (Program.cs), testy mogą tworzyć model bez niego
+    public EditModel(ApplicationDbContext context, UserManager<ApplicationUser> userManager,
+        IAnnouncementImageStorage? images = null)
     {
         _context = context;
         _userManager = userManager;
+        _images = images;
     }
 
     // Ten sam model formularza co przy dodawaniu (Task 7) - te same pola i reguły walidacji.
@@ -30,6 +36,17 @@ public class EditModel : PageModel
     public int Id { get; private set; }
     public DateTime CreatedAt { get; private set; }
     public SelectList Categories { get; set; } = default!;
+
+    // Task 20: nowe zdjęcie (zastępuje obecne) albo usunięcie obecnego zdjęcia
+    [BindProperty]
+    [Display(Name = "Zdjęcie")]
+    public IFormFile? Image { get; set; }
+
+    [BindProperty]
+    [Display(Name = "Usuń obecne zdjęcie")]
+    public bool RemoveImage { get; set; }
+
+    public string? CurrentImagePath { get; private set; }
 
     public async Task<IActionResult> OnGetAsync(int id)
     {
@@ -49,6 +66,7 @@ public class EditModel : PageModel
 
         Id = announcement.Id;
         CreatedAt = announcement.CreatedAt;
+        CurrentImagePath = announcement.ImagePath;
 
         // Formularz wypełniony aktualnymi danymi ogłoszenia
         Input = new CreateModel.AnnouncementInput
@@ -85,10 +103,23 @@ public class EditModel : PageModel
             ModelState.AddModelError("Input.CategoryId", "Wybierz kategorię z listy");
         }
 
+        // Task 20: kontrola zdjęcia (typ, rozmiar, sygnatura pliku)
+        if (Image is not null)
+        {
+            var imageError = _images is null
+                ? "Zapisywanie zdjęć jest niedostępne."
+                : await _images.ValidateAsync(Image);
+            if (imageError is not null)
+            {
+                ModelState.AddModelError(nameof(Image), imageError);
+            }
+        }
+
         if (!ModelState.IsValid)
         {
             Id = announcement.Id;
             CreatedAt = announcement.CreatedAt;
+            CurrentImagePath = announcement.ImagePath;
             await LoadCategoriesAsync();
             return Page();
         }
@@ -100,7 +131,34 @@ public class EditModel : PageModel
         announcement.Contact = Input.Contact.Trim();
         announcement.CategoryId = Input.CategoryId;
 
-        await _context.SaveChangesAsync();
+        // Task 20: nowe zdjęcie zastępuje stare; bez nowego pliku można usunąć obecne
+        var oldImagePath = announcement.ImagePath;
+        string? newImagePath = null;
+        if (Image is not null && _images is not null)
+        {
+            newImagePath = await _images.SaveAsync(Image);
+            announcement.ImagePath = newImagePath;
+        }
+        else if (RemoveImage)
+        {
+            announcement.ImagePath = null;
+        }
+
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch
+        {
+            _images?.Delete(newImagePath);
+            throw;
+        }
+
+        // Stary plik usuwamy dopiero po udanym zapisie w bazie
+        if (oldImagePath != announcement.ImagePath)
+        {
+            _images?.Delete(oldImagePath);
+        }
 
         TempData["Message"] = "Zmiany w ogłoszeniu zostały zapisane.";
         return RedirectToPage("./Details", new { id = announcement.Id });
