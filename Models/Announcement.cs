@@ -19,6 +19,10 @@ public class Announcement
     [Column(TypeName = "decimal(10,2)")]
     public decimal? Price { get; set; }          
 
+    // Task 20: ścieżka do zdjęcia w wwwroot (np. /uploads/announcements/abc.jpg); null = brak zdjęcia
+    [StringLength(260)]
+    public string? ImagePath { get; set; }
+
     [Required(ErrorMessage = "Kontakt jest wymagany")]
     [EmailAddress]
     [StringLength(254)]
