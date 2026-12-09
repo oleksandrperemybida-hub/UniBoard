@@ -7,7 +7,7 @@
 @if (SignInManager.IsSignedIn(User))
 {
     var currentUser = await UserManager.GetUserAsync(User);
-    var initials = $"{currentUser?.FirstName?.FirstOrDefault()}{currentUser?.LastName?.FirstOrDefault()}".ToUpper();
+    var initials = $"{currentUser?.FirstName?.FirstOrDefault()}{currentUser?.LastName?.FirstOrDefault()}".Trim('\0').ToUpper();
     if (string.IsNullOrEmpty(initials)) initials = "U";
 
     <li class="nav-item dropdown">
