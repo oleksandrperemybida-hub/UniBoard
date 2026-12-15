@@ -1,0 +1,103 @@
+@page
+@model UniBoard.Pages.MyAnnouncementsModel
+@{
+    ViewData["Title"] = "Moje ogłoszenia";
+}
+
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <h1 class="fw-bold text-dark mb-0">Moje ogłoszenia</h1>
+            <span class="text-muted">Aktualne: @Model.ActiveCount · Nieaktualne: @Model.OutdatedCount</span>
+        </div>
+        <a asp-page="/Announcements/Create" class="btn btn-primary fw-semibold">+ Dodaj ogłoszenie</a>
+    </div>
+
+    @if (TempData["Message"] is string message)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @message
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Zamknij"></button>
+        </div>
+    }
+
+    @if (!Model.Announcements.Any())
+    {
+        <div class="card border-0 shadow-sm rounded-4 p-5 bg-white text-center">
+            <p class="fs-5 text-muted mb-3">Nie masz jeszcze żadnych ogłoszeń.</p>
+            <div>
+                <a asp-page="/Announcements/Create" class="btn btn-outline-primary rounded-3">Dodaj pierwsze ogłoszenie</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="d-flex flex-column gap-3">
+            @foreach (var a in Model.Announcements)
+            {
+                <div class="card border-0 shadow-sm rounded-4 bg-white @(a.IsOutdated ? "opacity-75" : "")">
+                    <div class="card-body d-flex flex-column flex-md-row gap-3 align-items-md-center">
+                        @if (!string.IsNullOrEmpty(a.ImagePath))
+                        {
+                            <img src="@a.ImagePath" alt="Zdjęcie: @a.Title" class="rounded-3 flex-shrink-0"
+                                 style="width: 96px; height: 96px; object-fit: cover;" loading="lazy" />
+                        }
+
+                        <div class="flex-grow-1">
+                            <div class="d-flex flex-wrap gap-2 mb-1">
+                                <span class="badge bg-warning text-dark rounded-pill fw-semibold">@(a.Category?.Name ?? "Inne")</span>
+                                @if (a.IsOutdated)
+                                {
+                                    <span class="badge bg-secondary rounded-pill">Nieaktualne</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success rounded-pill">Aktualne</span>
+                                }
+                            </div>
+                            <h5 class="fw-bold mb-1">
+                                <a asp-page="/Announcements/Details" asp-route-id="@a.Id" class="text-dark text-decoration-none">@a.Title</a>
+                            </h5>
+                            <div class="small text-muted">
+                                @if (a.Price.HasValue && a.Price.Value > 0)
+                                {
+                                    <span class="fw-semibold text-success">@a.Price.Value.ToString("N0") zł</span>
+                                }
+                                else
+                                {
+                                    <span>Za darmo / Oddam</span>
+                                }
+                                · dodano @a.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+                            <a asp-page="/Announcements/Edit" asp-route-id="@a.Id"
+                               class="btn btn-outline-primary btn-sm rounded-3 fw-semibold">✎ Edytuj</a>
+
+                            @if (a.IsOutdated)
+                            {
+                                <form method="post" asp-page-handler="Restore" asp-route-id="@a.Id" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-success btn-sm rounded-3 fw-semibold">↺ Przywróć</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form method="post" asp-page-handler="MarkOutdated" asp-route-id="@a.Id" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-secondary btn-sm rounded-3 fw-semibold">Oznacz jako nieaktualne</button>
+                                </form>
+                            }
+
+                            <a asp-page="/Announcements/Delete" asp-route-id="@a.Id"
+                               class="btn btn-outline-danger btn-sm rounded-3 fw-semibold">🗑 Usuń</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <p class="text-muted small mt-3 mb-0">
+            Ogłoszenia oznaczone jako nieaktualne nie są widoczne na stronie głównej, ale możesz je w każdej chwili przywrócić.
+        </p>
+    }
+</div>

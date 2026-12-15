@@ -61,8 +61,10 @@ namespace UniBoard.Pages
                 .ToListAsync();
 
             // Budujemy zapytanie bazowe
+            // Task 21: ogłoszenia oznaczone przez autora jako nieaktualne nie są pokazywane na liście
             var query = _context.Announcements
                 .AsNoTracking()
+                .Where(a => !a.IsOutdated)
                 .AsQueryable();
 
             // Filtrujemy po kategorii, jeśli użytkownik wybrał konkretną kategorię
