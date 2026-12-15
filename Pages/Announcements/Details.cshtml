@@ -31,6 +31,17 @@
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Zamknij"></button>
                 </div>
             }
+            @if (Model.Announcement.IsOutdated)
+            {
+                @* Task 21: ogłoszenie oznaczone przez autora jako nieaktualne *@
+                <div class="alert alert-secondary" role="status">
+                    To ogłoszenie zostało oznaczone przez autora jako <strong>nieaktualne</strong>.
+                    @if (isAuthor)
+                    {
+                        <a asp-page="/MyAnnouncements" class="alert-link">Zmień status w panelu „Moje ogłoszenia”</a>
+                    }
+                </div>
+            }
             <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
                 @if (!string.IsNullOrEmpty(Model.Announcement.ImagePath))
                 {
