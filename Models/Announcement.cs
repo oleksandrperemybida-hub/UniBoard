@@ -23,6 +23,9 @@ public class Announcement
     [StringLength(260)]
     public string? ImagePath { get; set; }
 
+    // Task 21: autor może oznaczyć ogłoszenie jako nieaktualne (np. sprzedane) - znika wtedy z listy na stronie głównej
+    public bool IsOutdated { get; set; }
+
     [Required(ErrorMessage = "Kontakt jest wymagany")]
     [EmailAddress]
     [StringLength(254)]
