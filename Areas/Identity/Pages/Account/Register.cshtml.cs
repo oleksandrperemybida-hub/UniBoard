@@ -77,6 +77,7 @@ namespace UniBoard.Areas.Identity.Pages.Account
             /// </summary>
             [Required]
             [EmailAddress]
+            [UniversityEmail]
             [Display(Name = "Email")]
             public string Email { get; set; }
 
@@ -111,6 +112,11 @@ namespace UniBoard.Areas.Identity.Pages.Account
         {
             returnUrl ??= Url.Content("~/");
             ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
+            if (ModelState.IsValid && !UniversityEmailAttribute.IsUniversityEmail(Input?.Email))
+            {
+                ModelState.AddModelError("Input.Email", UniversityEmailAttribute.DefaultErrorMessage);
+            }
+
             if (ModelState.IsValid)
             {
                 var user = CreateUser();
